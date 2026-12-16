@@ -2,7 +2,7 @@ const { openEarly, describeDeadline, describeOpen, describeManualOpen, formatEve
 
 // 英文全名（含空格）會比中文名長不少，所以放寬到 30。
 const MAX_NAME_LENGTH = 30;
-const DEFAULT_MIN_PLAYERS = 15;
+const DEFAULT_MIN_PLAYERS = 16;
 // 指令一律用中文詞，不用符號。
 // 「報名」「取消」是日常對話會出現的詞，所以帶名字時一定要有空格分隔
 // （否則「報名截止了嗎」會被當成幫「截止了嗎」報名）。不合規則的訊息一律沉默。

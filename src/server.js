@@ -14,9 +14,9 @@ const config = {
   timeZone: process.env.TIME_ZONE || 'Asia/Taipei',
   deadlineDaysBefore: Number(process.env.DEADLINE_DAYS_BEFORE || 0),
   deadlineHour: Number(process.env.DEADLINE_HOUR || 16),
-  minPlayers: Number(process.env.MIN_PLAYERS || 15),
+  minPlayers: Number(process.env.MIN_PLAYERS || 16),
   // 每人費用，設 0 就不顯示
-  price: Number(process.env.PRICE_PER_PERSON || 100),
+  price: Number(process.env.PRICE_PER_PERSON || 200),
   openWeekday: Number(process.env.OPEN_WEEKDAY || 2),
   // 主辦人最早可以手動「開放」的時刻（預設週二 16:00，也就是截止的那一刻）
   manualOpenWeekday: Number(process.env.MANUAL_OPEN_WEEKDAY || 2),

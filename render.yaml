@@ -9,6 +9,10 @@ services:
     envVars:
       - key: MAX_PLAYERS
         value: "18"
+      - key: MIN_PLAYERS
+        value: "16"
+      - key: PRICE_PER_PERSON
+        value: "200"
       - key: GAME_WEEKDAY
         value: "2"
       - key: DEADLINE_DAYS_BEFORE

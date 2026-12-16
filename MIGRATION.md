@@ -83,6 +83,8 @@
    | `SUPABASE_SERVICE_ROLE_KEY` | 第 1 步的新 secret key |
    | `SELF_URL` | 新服務網址，例如 `https://line-signup-bot.onrender.com` |
    | `MAX_PLAYERS` | `18` |
+   | `MIN_PLAYERS` | `16` |
+   | `PRICE_PER_PERSON` | `200` |
    | `GAME_WEEKDAY` | `2` |
    | `DEADLINE_DAYS_BEFORE` | `0` |
    | `DEADLINE_HOUR` | `16` |

@@ -207,7 +207,7 @@ test('截止時間過後，主辦人打「截止」公布最終名單', async ()
   await store.register('g1', '2026-09-22', { userId: 'u1', name: '王小明' });
   await store.register('g1', '2026-09-22', { userId: 'u2', name: '陳大文' });
   const closed = resolveCycle(new Date('2026-09-21T04:00:00Z'), OPTIONS); // 週一 12:00
-  const base = { store, groupId: 'g1', maxPlayers: 21, gameWeekday: 2, cycle: closed };
+  const base = { store, groupId: 'g1', minPlayers: 15, maxPlayers: 21, gameWeekday: 2, cycle: closed };
 
   const reply = await handleText({ ...base, userId: 'admin', isAdmin: true, text: '截止' });
   assert.match(reply, /報名截止，最終名單如下/);
@@ -222,7 +222,7 @@ test('截止時間過後，主辦人打「截止」公布最終名單', async ()
 
 test('週二 23:00 前不能打「開放」，23:00 起可以', async () => {
   const store = freshStore();
-  const common = { store, groupId: 'g1', maxPlayers: 21, gameWeekday: 2 };
+  const common = { store, groupId: 'g1', minPlayers: 15, maxPlayers: 21, gameWeekday: 2 };
 
   // 週一 15:17（跟實際誤觸的時間一樣）→ 不行
   const monday = { ...common, cycle: resolveCycle(new Date('2026-09-21T07:17:00Z'), OPTIONS) };
@@ -315,7 +315,7 @@ test('手動開放只影響那一個群組', async () => {
 });
 
 test('15 人成團、21 人額滿的狀態顯示', async () => {
-  const base = context();
+  const base = context({ minPlayers: 15 });
   for (let i = 1; i <= 13; i += 1) await handleText({ ...base, userId: `u${i}`, text: `報名 球員${i}` });
   assert.match(await handleText({ ...base, userId: 'u99', text: '名單' }), /⏳ 還差 2 人成團/);
 
@@ -337,7 +337,7 @@ test('15 人成團、21 人額滿的狀態顯示', async () => {
 });
 
 test('取消後掉到成團人數以下會提醒', async () => {
-  const base = context();
+  const base = context({ minPlayers: 15 });
   for (let i = 1; i <= 15; i += 1) await handleText({ ...base, userId: `u${i}`, text: `報名 球員${i}` });
   const reply = await handleText({ ...base, userId: 'u3', text: '取消' });
   assert.match(reply, /⚠️ 人數降到 14 人，未達 15 人成團/);
