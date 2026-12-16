@@ -86,8 +86,8 @@
    | `MIN_PLAYERS` | `16` |
    | `PRICE_PER_PERSON` | `200` |
    | `GAME_WEEKDAY` | `2` |
-   | `DEADLINE_DAYS_BEFORE` | `0` |
-   | `DEADLINE_HOUR` | `16` |
+   | `DEADLINE_DAYS_BEFORE` | `1` |
+   | `DEADLINE_HOUR` | `19` |
    | `OPEN_WEEKDAY` | `2` |
    | `OPEN_HOUR` | `23` |
    | `MANUAL_OPEN_WEEKDAY` | `2` |

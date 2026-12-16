@@ -16,9 +16,9 @@ services:
       - key: GAME_WEEKDAY
         value: "2"
       - key: DEADLINE_DAYS_BEFORE
-        value: "0"
+        value: "1"
       - key: DEADLINE_HOUR
-        value: "16"
+        value: "19"
       - key: OPEN_WEEKDAY
         value: "2"
       - key: OPEN_HOUR

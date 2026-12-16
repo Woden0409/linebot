@@ -12,8 +12,8 @@ const config = {
   maxPlayers: Number(process.env.MAX_PLAYERS || 18),
   gameWeekday: Number(process.env.GAME_WEEKDAY || 2),
   timeZone: process.env.TIME_ZONE || 'Asia/Taipei',
-  deadlineDaysBefore: Number(process.env.DEADLINE_DAYS_BEFORE || 0),
-  deadlineHour: Number(process.env.DEADLINE_HOUR || 16),
+  deadlineDaysBefore: Number(process.env.DEADLINE_DAYS_BEFORE || 1),
+  deadlineHour: Number(process.env.DEADLINE_HOUR || 19),
   minPlayers: Number(process.env.MIN_PLAYERS || 16),
   // 每人費用，設 0 就不顯示
   price: Number(process.env.PRICE_PER_PERSON || 200),
@@ -128,7 +128,7 @@ async function processEvent(event) {
   if (message) await reply(event.replyToken, message);
 }
 
-// 每週二 16:00（台北）由 cron-job.org 呼叫：鎖定名單並推播最終結果。
+// 每週一 19:00（台北）由 cron-job.org 呼叫：鎖定名單並推播最終結果。
 async function closeAndAnnounce(overrideDate, now = new Date()) {
   const cycle = resolveCycle(now, cycleOptions);
   const eventDate = overrideDate || cycle.closedEvent;

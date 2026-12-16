@@ -14,9 +14,9 @@ const OPTIONS = {
   openWeekday: 3, openHour: 8, manualOpenWeekday: 2, manualOpenHour: 23
 };
 
-// 正式環境：比賽當天（週二）16:00 截止、同一天 23:00 開放下一場
+// 正式環境：比賽前一天（週一）19:00 截止、比賽當晚（週二）23:00 開放下一場
 const LIVE = {
-  gameWeekday: 2, timeZone: 'Asia/Taipei', deadlineDaysBefore: 0, deadlineHour: 16,
+  gameWeekday: 2, timeZone: 'Asia/Taipei', deadlineDaysBefore: 1, deadlineHour: 19,
   openWeekday: 2, openHour: 23, manualOpenWeekday: 2, manualOpenHour: 16
 };
 
@@ -65,7 +65,7 @@ test('每人費用會出現在報名、名單、說明與開放公告裡', async
   assert.match(await handleText({ ...base, userId: 'u2', text: '取消' }), /💰 每人 150 元/);
 
   // 開放公告
-  const night = { ...base, store: freshStore(), cycle: resolveCycle(new Date('2026-09-21T16:30:00Z'), LIVE) };
+  const night = { ...base, store: freshStore(), cycle: resolveCycle(new Date('2026-09-22T15:30:00Z'), LIVE) };
   assert.match(await handleText({ ...night, userId: 'admin', isAdmin: true, text: '開放' }), /💰 費用　每人 150 元/);
 
   // 截止後的最終名單
@@ -81,34 +81,37 @@ test('費用設 0 就完全不顯示', async () => {
   assert.doesNotMatch(await handleText({ ...base, userId: 'u1', text: '幫助' }), /費用/);
 });
 
-test('正式時程：比賽當天 16:00 截止、同天 23:00 開放下一場', () => {
-  // 週二 15:59：9/22 那場還開著，比賽當天中午前都還能報
-  const before = resolveCycle(new Date('2026-09-22T07:59:00Z'), LIVE);
+test('正式時程：週一 19:00 截止、週二 23:00 開放下一場', () => {
+  // 週一 18:59：9/22 那場還開著
+  const before = resolveCycle(new Date('2026-09-21T10:59:00Z'), LIVE);
   assert.equal(before.isOpen, true);
   assert.equal(before.eventDate, '2026-09-22');
-  assert.equal(before.deadlineDate, '2026-09-22', '截止在比賽當天');
-  assert.equal(before.deadlineHour, 16);
+  assert.equal(before.deadlineDate, '2026-09-21', '截止在比賽前一天');
+  assert.equal(before.deadlineHour, 19);
 
-  // 週二 16:00：截止，進入空窗期，下一場是 9/29
-  const closed = resolveCycle(new Date('2026-09-22T08:00:00Z'), LIVE);
+  // 週一 19:00：截止，進入空窗期，下一場是 9/29
+  const closed = resolveCycle(new Date('2026-09-21T11:00:00Z'), LIVE);
   assert.equal(closed.isOpen, false);
   assert.equal(closed.closedEvent, '2026-09-22');
   assert.equal(closed.eventDate, '2026-09-29');
   assert.equal(closed.openDate, '2026-09-22', '9/29 那場在 9/22（週二）23:00 開放');
   assert.equal(closed.openHour, 23);
-  assert.equal(closed.canOpenEarly, true, '截止之後主辦人就能提早開放下一場');
+  assert.equal(closed.canOpenEarly, false, '截止當晚還不能開放下一場');
+
+  // 比賽當天 16:00 起，主辦人可以提早開放下一場
+  assert.equal(resolveCycle(new Date('2026-09-22T08:00:00Z'), LIVE).canOpenEarly, true);
 
   // 週二 22:59 仍在空窗期
   assert.equal(resolveCycle(new Date('2026-09-22T14:59:00Z'), LIVE).isOpen, false);
 
-  // 週二 23:00 準時開放，空窗期總共 7 小時
+  // 週二 23:00 準時開放，空窗期總共 28 小時
   const opened = resolveCycle(new Date('2026-09-22T15:00:00Z'), LIVE);
   assert.equal(opened.isOpen, true);
   assert.equal(opened.eventDate, '2026-09-29');
 
-  // 隔天整天、到下週二 15:59 都開著
+  // 隔天整天、到下週一 18:59 都開著
   assert.equal(resolveCycle(new Date('2026-09-23T06:00:00Z'), LIVE).isOpen, true);
-  assert.equal(resolveCycle(new Date('2026-09-29T07:59:00Z'), LIVE).isOpen, true);
+  assert.equal(resolveCycle(new Date('2026-09-28T10:59:00Z'), LIVE).isOpen, true);
 });
 
 test('正式時程：空窗期擋報名，要先公布最終名單才能開放下一場', async () => {
